@@ -1,0 +1,73 @@
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+asyncpg://ticketing_user:ticketing_pass@db:5432/ticketing_db
+  JWT_SECRET: changeme
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRE_MINUTES: "60"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ticketing_db
+      POSTGRES_USER: ticketing_user
+      POSTGRES_PASSWORD: ticketing_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - ticketing_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketing_user -d ticketing_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *backend-env
+    develop:
+      watch:
+        - action: sync+restart
+          path: .
+          target: /app
+    ports:
+      - "8000:8000"
+    networks:
+      - default
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/package-lock.json
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    networks:
+      - default
+
+volumes:
+  ticketing_pg_data:
+
+networks:
+  default:
+    driver: bridge
