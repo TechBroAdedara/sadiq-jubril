@@ -7,7 +7,7 @@ from .routers import auth, tickets, admin
 
 app = FastAPI(title=settings.APP_NAME)
 
-origins = ["http://localhost:3000", "https://sadiq-jubril.onrender.com"]
+origins = ["http://localhost:3000", "https://sadiq-jubril-1.onrender.com"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
