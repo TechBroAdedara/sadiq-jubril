@@ -35,7 +35,8 @@ class Ticket(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     assigned_agent_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc),
+                                                 onupdate=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="tickets", foreign_keys=[user_id])
     assigned_agent = relationship(
